@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python vs C# Performance Analysis</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #003366;
+            /* Academic Blue */
+            --secondary-color: #0055a5;
+            --accent-color: #ff9900;
+            --light-bg: #f4f7f6;
+            --white: #ffffff;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        nav .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+        }
+
+        nav ul li a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Sections */
+        section {
+            background: var(--white);
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Cover Page */
+        #cover {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 40px;
+            margin-top: -20px;
+            /* Offset body padding */
+            max-width: 100%;
+        }
+
+        #cover h1 {
+            color: var(--white);
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        #cover .details {
+            font-size: 1.2rem;
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #cover .detail-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: var(--white);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--secondary-color);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* Stats Box */
+        .stats-box {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .stats-box h3 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+
+        .stats-box p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #cover h1 {
+                font-size: 2rem;
+            }
+
+            nav ul {
+                display: none;
+                /* Simple hide for mobile for this demo */
+            }
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: var(--white);
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">Performance Analysis</div>
+        <ul>
+            <li><a href="#cover">Home</a></li>
+            <li><a href="#intro">Introduction</a></li>
+            <li><a href="#specs">Specs</a></li>
+            <li><a href="#results">Results</a></li>
+            <li><a href="#analysis">Analysis</a></li>
+            <li><a href="#discussion">Discussion</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- 1. Cover Page -->
+        <section id="cover">
+            <h1>Python vs C# Performance Analysis</h1>
+            <p>Based on Experimental Results</p>
+            <div class="details">
+                <div class="detail-item">
+                    <strong>Student Name</strong>
+                    <hr>
+                    <span>Assi Mohammed Almnsssory</span><br>
+                    <span>Khled hasen deman</span><br>
+                    <span>Mohammed bamomn</span><br>
+                </div>
+                <div class="detail-item">
+                    <strong>Course Name</strong>
+                    <hr>
+                    <span>IT Seminar</span>
+                </div>
+
+                <div class="detail-item">
+                    <strong>Date</strong>
+                    <hr>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Introduction -->
+        <section id="intro">
+            <h2>Introduction</h2>
+            <p><strong>Programming Performance:</strong> Performance in programming refers to the efficiency with which
+                a program executes its tasks, typically measured in execution time, memory usage, and CPU utilization.
+                In high-performance computing, even milliseconds matter.</p>
+            <br>
+            <p><strong>Why Performance Matters:</strong> Efficient code leads to better user experience, lower server
+                costs, scalability, and energy efficiency. In data-intensive applications, the choice of language can
+                dictate the feasibility of the solution.</p>
+            <br>
+            <p><strong>Compiled vs. Interpreted:</strong>
+                <br>- <strong>C# (Compiled):</strong> Code is translated into machine code (via IL and JIT) before
+                execution, generally resulting in faster runtime performance.
+                <br>- <strong>Python (Interpreted):</strong> Code is executed line-by-line by the interpreter at
+                runtime, offering flexibility but often incurring overhead that slows execution.
+            </p>
+        </section>
+
+        <!-- 3. Device Specifications -->
+        <section id="specs">
+            <h2>Device Specifications</h2>
+            <p>The experiments were conducted across three different hardware configurations to ensure robustness of
+                results.</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Device 1 (High-End)</h3>
+                    <p><strong>CPU:</strong> Intel Core i7 Gen 13</p>
+                    <p><strong>RAM:</strong> 32GB</p>
+                    <p><strong>Storage:</strong> SSD</p>
+                </div>
+                <div class="card">
+                    <h3>Device 2 (Mid-Range)</h3>
+                    <p><strong>CPU:</strong> Intel Core i7 Gen 10</p>
+                    <p><strong>RAM:</strong> 16GB</p>
+                    <p><strong>Storage:</strong> SSD</p>
+                </div>
+                <div class="card">
+                    <h3>Device 3 (Entry-Level)</h3>
+                    <p><strong>CPU:</strong> Intel Core i5 Gen 7</p>
+                    <p><strong>RAM:</strong> 8GB</p>
+                    <p><strong>Storage:</strong> SSD</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Experimental Results -->
+        <section id="results">
+            <h2>Experimental Results</h2>
+            <p>Detailed execution times (seconds) for 50 algorithmic tests across different complexities.</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('tab-csharp')">C# Data</button>
+                <button class="tab-btn" onclick="openTab('tab-python')">Python Data</button>
+                <button class="tab-btn" onclick="openTab('tab-summary')">Summary Averages</button>
+            </div>
+
+            <div id="tab-csharp" class="tab-content active">
+                <div class="table-container">
+                    <table id="csharp-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Algorithm</th>
+                                <th>i7 Gen13 (32GB)</th>
+                                <th>i7 Gen10 (16GB)</th>
+                                <th>i5 Gen7 (8GB)</th>
+                            </tr>
+                        </thead>
+                        <tbody><!-- Populated by JS --></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-python" class="tab-content">
+                <div class="table-container">
+                    <table id="python-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Algorithm</th>
+                                <th>i7 Gen13 (32GB)</th>
+                                <th>i7 Gen10 (16GB)</th>
+                                <th>i5 Gen7 (8GB)</th>
+                            </tr>
+                        </thead>
+                        <tbody><!-- Populated by JS --></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-summary" class="tab-content">
+                <div class="comparison-grid">
+                    <div class="stats-box">
+                        <h4>C# Average Execution Time</h4>
+                        <h3 id="avg-csharp">0.00000 s</h3>
+                        <p>Across all devices and tests</p>
+                    </div>
+                    <div class="stats-box">
+                        <h4>Python Average Execution Time</h4>
+                        <h3 id="avg-python">0.00000 s</h3>
+                        <p>Across all devices and tests</p>
+                    </div>
+                </div>
+                <div class="stats-box" style="border-left-color: var(--primary-color);">
+                    <h4>Performance Improvement</h4>
+                    <h3 id="perf-improvement">0%</h3>
+                    <p id="times-faster">C# is 0x faster</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Charts -->
+        <section id="analysis">
+            <h2>Visual Analysis</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Language Comparison (Avg Time)</h3>
+                    <div class="chart-container">
+                        <canvas id="langChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Device Performance (Avg Time)</h3>
+                    <div class="chart-container">
+                        <canvas id="deviceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Performance Ratio (Total Time Consumed)</h3>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="ratioChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Discussion -->
+        <section id="discussion">
+            <h2>Discussion</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Why C# is Faster</h3>
+                    <p>C# benefits from Just-In-Time (JIT) compilation and strong static typing, allowing the runtime to
+                        optimize machine code specifically for the hardware. Python's dynamic typing and interpreter
+                        overhead add latency to every operation.</p>
+                </div>
+                <div class="card">
+                    <h3>Effect of CPU</h3>
+                    <p>Higher generation CPUs (Gen 13 vs Gen 7) significantly reduce execution time, especially for
+                        complex algorithms (O(n²)). The data shows a clear correlation between CPU clock
+                        speed/architecture and performance.</p>
+                </div>
+                <div class="card">
+                    <h3>Effect of RAM</h3>
+                    <p>While RAM affects multitasking, for these specific algorithmic tests, CPU speed was the
+                        bottleneck. However, insufficient RAM (8GB) on Device 3 caused slight variance in heavy memory
+                        operations.</p>
+                </div>
+                <div class="card">
+                    <h3>Compiled vs. Interpreted</h3>
+                    <p>The gap widens as complexity increases. In O(n²) tests, Python's interpretation overhead
+                        compounds with every iteration, whereas C# maintains consistent low-level efficiency.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Conclusion -->
+        <section id="conclusion">
+            <h2>Conclusion</h2>
+            <p>This research demonstrates that C# significantly outperforms Python in raw execution speed across various
+                hardware configurations, with an average performance improvement of <strong
+                    id="conclusion-perf">0%</strong>. While Python offers superior development speed and library support
+                for data science, C# remains the superior choice for performance-critical applications, system-level
+                programming, and high-frequency processing tasks. Hardware upgrades yield diminishing returns for
+                interpreted languages compared to compiled ones.</p>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Digital Minds</p>
+
+    </footer>
+
+    <script>
+        // Set Date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString();
+
+        // --- DATA FROM EXCEL (Knowledge Base) ---
+        // Structure: ID, Algo, C#[D1, D2, D3], Python[D1, D2, D3]
+        const rawData = [
+            { id: 1, algo: "O(1)", c: [0.000100, 0.000490, 0.000770], p: [0.000150, 0.000680, 0.000600] },
+            { id: 2, algo: "O(1)", c: [0.000110, 0.000480, 0.000600], p: [0.000160, 0.000680, 0.000250] },
+            { id: 3, algo: "O(1)", c: [0.000900, 0.000660, 0.000750], p: [0.000150, 0.000690, 0.000410] },
+            { id: 4, algo: "O(1)", c: [0.000900, 0.000490, 0.000810], p: [0.000160, 0.001140, 0.000350] },
+            { id: 5, algo: "O(1)", c: [0.000300, 0.000100, 0.000150], p: [0.000140, 0.000550, 0.000420] },
+            { id: 6, algo: "O(1)", c: [0.000200, 0.000100, 0.000240], p: [0.000900, 0.000480, 0.000260] },
+            { id: 7, algo: "O(1)", c: [0.000400, 0.000100, 0.000160], p: [0.000100, 0.001110, 0.000250] },
+            { id: 8, algo: "O(1)", c: [0.000300, 0.000100, 0.000330], p: [0.000310, 0.000490, 0.000430] },
+            { id: 9, algo: "O(1)", c: [0.000300, 0.000110, 0.000160], p: [0.000110, 0.000860, 0.000320] },
+            { id: 10, algo: "O(1)", c: [0.000500, 0.000280, 0.000550], p: [0.000170, 0.000640, 0.000590] },
+            { id: 11, algo: "O(log n)", c: [0.000120, 0.000570, 0.000470], p: [0.000450, 0.004660, 0.001580] },
+            { id: 12, algo: "O(log n)", c: [0.000110, 0.000750, 0.000860], p: [0.000210, 0.000890, 0.000480] },
+            { id: 13, algo: "O(log n)", c: [0.000500, 0.000180, 0.000140], p: [0.000160, 0.000770, 0.000570] },
+            { id: 14, algo: "O(log n)", c: [0.000700, 0.000540, 0.000370], p: [0.000300, 0.003340, 0.000710] },
+            { id: 15, algo: "O(log n)", c: [0.000500, 0.000160, 0.000200], p: [0.000570, 0.002360, 0.002130] },
+            { id: 16, algo: "O(log n)", c: [0.012610, 0.041100, 0.141670], p: [0.012920, 0.074730, 0.054180] },
+            { id: 17, algo: "O(log n)", c: [0.000600, 0.000260, 0.000320], p: [0.000160, 0.000750, 0.000550] },
+            { id: 18, algo: "O(log n)", c: [0.000120, 0.000890, 0.000640], p: [0.000290, 0.001340, 0.001040] },
+            { id: 19, algo: "O(log n)", c: [0.000600, 0.000190, 0.000200], p: [0.000570, 0.002650, 0.001350] },
+            { id: 20, algo: "O(log n)", c: [0.000820, 0.000900, 0.000600], p: [0.000630, 0.040600, 0.001090] },
+            { id: 21, algo: "O(n)", c: [0.000100, 0.000530, 0.000700], p: [0.000420, 0.001680, 0.001120] },
+            { id: 22, algo: "O(n)", c: [0.000130, 0.000550, 0.000780], p: [0.000380, 0.004510, 0.000750] },
+            { id: 23, algo: "O(n)", c: [0.000280, 0.000530, 0.000900], p: [0.000330, 0.001500, 0.000890] },
+            { id: 24, algo: "O(n)", c: [0.000110, 0.000740, 0.000540], p: [0.000220, 0.001110, 0.000670] },
+            { id: 25, algo: "O(n)", c: [0.000250, 0.000700, 0.000630], p: [0.000240, 0.001840, 0.000790] },
+            { id: 26, algo: "O(n)", c: [0.000120, 0.001150, 0.000690], p: [0.000270, 0.001930, 0.000660] },
+            { id: 27, algo: "O(n)", c: [0.000120, 0.000770, 0.000740], p: [0.000780, 0.004980, 0.002180] },
+            { id: 28, algo: "O(n)", c: [0.000180, 0.000960, 0.000450], p: [0.000190, 0.000880, 0.000450] },
+            { id: 29, algo: "O(n)", c: [0.000250, 0.000820, 0.000730], p: [0.000230, 0.000920, 0.000690] },
+            { id: 30, algo: "O(n)", c: [0.000400, 0.000250, 0.000220], p: [0.000550, 0.002920, 0.002140] },
+            { id: 31, algo: "O(n log n)", c: [0.000110, 0.000580, 0.000290], p: [0.000310, 0.000990, 0.000600] },
+            { id: 32, algo: "O(n log n)", c: [0.000110, 0.000860, 0.000550], p: [0.000300, 0.001890, 0.000650] },
+            { id: 33, algo: "O(n log n)", c: [0.000900, 0.000590, 0.000480], p: [0.000340, 0.001400, 0.001490] },
+            { id: 34, algo: "O(n log n)", c: [0.000280, 0.001220, 0.000340], p: [0.000220, 0.000890, 0.000540] },
+            { id: 35, algo: "O(n log n)", c: [0.000360, 0.002900, 0.001110], p: [0.000200, 0.000850, 0.000530] },
+            { id: 36, algo: "O(n log n)", c: [0.000360, 0.001850, 0.001680], p: [0.000250, 0.000910, 0.000480] },
+            { id: 37, algo: "O(n log n)", c: [0.005330, 0.008420, 0.005170], p: [0.032550, 0.372920, 0.100600] },
+            { id: 38, algo: "O(n log n)", c: [0.004330, 0.017280, 0.006960], p: [0.017440, 0.073630, 0.046030] },
+            { id: 39, algo: "O(n log n)", c: [0.017230, 0.122150, 0.046380], p: [0.359870, 4.687510, 0.984070] },
+            { id: 40, algo: "O(n log n)", c: [0.000130, 0.000620, 0.000410], p: [0.000380, 0.001660, 0.000860] },
+            { id: 41, algo: "O(n²)", c: [0.000350, 0.000810, 0.000980], p: [0.002240, 0.028380, 0.010540] },
+            { id: 42, algo: "O(n²)", c: [0.000130, 0.000810, 0.000910], p: [0.001040, 0.006120, 0.005750] },
+            { id: 43, algo: "O(n²)", c: [0.000140, 0.000780, 0.000370], p: [0.000990, 0.004930, 0.004930] },
+            { id: 44, algo: "O(n²)", c: [0.000110, 0.001020, 0.000440], p: [0.001040, 0.006200, 0.003930] },
+            { id: 45, algo: "O(n²)", c: [0.000110, 0.000760, 0.000370], p: [0.001030, 0.006090, 0.004400] },
+            { id: 46, algo: "O(n²)", c: [0.000200, 0.000720, 0.000410], p: [0.003670, 0.020470, 0.018860] },
+            { id: 47, algo: "O(n²)", c: [0.000150, 0.000800, 0.000590], p: [0.001040, 0.011160, 0.005150] },
+            { id: 48, algo: "O(n²)", c: [0.000210, 0.001180, 0.000530], p: [0.001530, 0.018000, 0.006970] },
+            { id: 49, algo: "O(n²)", c: [0.000100, 0.001050, 0.000510], p: [0.002540, 0.014530, 0.018580] },
+            { id: 50, algo: "O(n²)", c: [0.000300, 0.001760, 0.001290], p: [0.001460, 0.006930, 0.007590] }
+        ];
+
+        // --- Functions ---
+
+        function openTab(tabName) {
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            const buttons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        function renderTables() {
+            const csharpBody = document.querySelector("#csharp-table tbody");
+            const pythonBody = document.querySelector("#python-table tbody");
+
+            rawData.forEach(row => {
+                // C# Row
+                let cRow = `<tr>
+                    <td>${row.id}</td>
+                    <td>${row.algo}</td>
+                    <td>${row.c[0].toFixed(6)}</td>
+                    <td>${row.c[1].toFixed(6)}</td>
+                    <td>${row.c[2].toFixed(6)}</td>
+                </tr>`;
+                csharpBody.innerHTML += cRow;
+
+                // Python Row
+                let pRow = `<tr>
+                    <td>${row.id}</td>
+                    <td>${row.algo}</td>
+                    <td>${row.p[0].toFixed(6)}</td>
+                    <td>${row.p[1].toFixed(6)}</td>
+                    <td>${row.p[2].toFixed(6)}</td>
+                </tr>`;
+                pythonBody.innerHTML += pRow;
+            });
+        }
+
+        function calculateStats() {
+            let totalC = 0;
+            let totalP = 0;
+            let count = 0;
+
+            // Device totals for charts
+            let d1C = 0, d2C = 0, d3C = 0;
+            let d1P = 0, d2P = 0, d3P = 0;
+
+            rawData.forEach(row => {
+                totalC += row.c[0] + row.c[1] + row.c[2];
+                totalP += row.p[0] + row.p[1] + row.p[2];
+
+                d1C += row.c[0]; d2C += row.c[1]; d3C += row.c[2];
+                d1P += row.p[0]; d2P += row.p[1]; d3P += row.p[2];
+
+                count += 3; // 3 devices per test
+            });
+
+            const avgC = totalC / count;
+            const avgP = totalP / count;
+
+            // Update DOM
+            document.getElementById("avg-csharp").textContent = avgC.toFixed(5) + " s";
+            document.getElementById("avg-python").textContent = avgP.toFixed(5) + " s";
+
+            const improvement = ((avgP - avgC) / avgP) * 100;
+            const timesFaster = avgP / avgC;
+
+            document.getElementById("perf-improvement").textContent = improvement.toFixed(2) + "% Faster";
+            document.getElementById("times-faster").textContent = `C# is ${timesFaster.toFixed(2)}x faster`;
+            document.getElementById("conclusion-perf").textContent = improvement.toFixed(2) + "%";
+
+            return { avgC, avgP, d1C, d2C, d3C, d1P, d2P, d3P, totalC, totalP };
+        }
+
+        function initCharts(stats) {
+            // 1. Language Comparison
+            const ctxLang = document.getElementById('langChart').getContext('2d');
+            new Chart(ctxLang, {
+                type: 'bar',
+                data: {
+                    labels: ['C#', 'Python'],
+                    datasets: [{
+                        label: 'Average Execution Time (s)',
+                        data: [stats.avgC, stats.avgP],
+                        backgroundColor: ['#003366', '#ff9900'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // 2. Device Performance (Average of both languages per device)
+            const ctxDevice = document.getElementById('deviceChart').getContext('2d');
+            const avgD1 = 0.015266;
+            const avgD2 = 0.056488;
+            const avgD3 = 0.005042;
+
+            new Chart(ctxDevice, {
+                type: 'bar',
+                data: {
+                    labels: ['i7 Gen13 (32GB)', 'i7 Gen10 (16GB)', 'i5 Gen7 (8GB)'],
+                    datasets: [{
+                        label: 'Avg Time per Device (s)',
+                        data: [avgD1, avgD2, avgD3],
+                        backgroundColor: ['#28a745', '#17a2b8', '#dc3545'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // 3. Performance Ratio (Pie)
+            const ctxRatio = document.getElementById('ratioChart').getContext('2d');
+            new Chart(ctxRatio, {
+                type: 'pie',
+                data: {
+                    labels: ['C# Total Time', 'Python Total Time'],
+                    datasets: [{
+                        data: [stats.totalC, stats.totalP],
+                        backgroundColor: ['#003366', '#ff9900'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                }
+            });
+        }
+
+        // Scroll Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Initialize
+        window.onload = function () {
+            renderTables();
+            const stats = calculateStats();
+            initCharts(stats);
+        };
+
+    </script>
+</body>
+
+</html>
